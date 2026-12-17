@@ -164,8 +164,19 @@ export const Preview = memo(function Preview({
     range.setStart(startNode, Math.min(startOffset, startNode.nodeValue?.length ?? 0))
     range.setEnd(endNode, Math.min(endOffset, endNode.nodeValue?.length ?? 0))
     registry.set('inkstone-tts', new HighlightCtor(range))
+    if (ttsState.status === 'playing') {
+      const scroller = host.closest<HTMLElement>('[data-preview-scroller]')
+      if (scroller) {
+        const rect = range.getBoundingClientRect()
+        const box = scroller.getBoundingClientRect()
+        scroller.scrollTo({
+          top: scroller.scrollTop + rect.top - box.top - box.height / 2,
+          behavior: preferredScrollBehavior(),
+        })
+      }
+    }
     return () => registry.delete('inkstone-tts')
-  }, [ttsState.highlight, ttsState.noteId, noteId, speechText, committedHtml])
+  }, [ttsState.highlight, ttsState.noteId, ttsState.status, noteId, speechText, committedHtml])
 
 
   const htmlObj = useMemo(() => ({ __html: committedHtml }), [committedHtml])

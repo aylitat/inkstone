@@ -1,6 +1,6 @@
 import { APP_SHORTCUTS } from '../../lib/shortcuts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { EditorView } from '@codemirror/view';
+import { EditorView } from '@codemirror/view';
 import { ArrowLeft, Columns2, Download, Eye, FileCode, FileDown, FileText, FolderClosed, Hash, History, Link as LinkIcon, ListTree, MoreHorizontal, PanelRightClose, Pencil, Plus, Share2, Star, X, } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { setTtsHighlight } from '../../editor/tts-highlight';
@@ -134,8 +134,11 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
     useEffect(() => {
         if (!view) return;
         const range = ttsState.noteId && ttsState.noteId === note?.id ? ttsState.highlight : null;
-        view.dispatch({ effects: setTtsHighlight.of(range) });
-    }, [view, ttsState.noteId, ttsState.highlight, note?.id]);
+        const follow = range && ttsState.status === 'playing'
+            ? [EditorView.scrollIntoView(range.from, { y: 'center' })]
+            : [];
+        view.dispatch({ effects: [setTtsHighlight.of(range), ...follow] });
+    }, [view, ttsState.noteId, ttsState.status, ttsState.highlight, note?.id]);
     useEffect(() => {
         if (!view || !pendingLocateRef.current) return;
         const range = ttsState.highlight;
