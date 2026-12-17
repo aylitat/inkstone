@@ -48,7 +48,7 @@ function maskMarkdown(content: string): string {
     blankMatches(/^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/gm);
     blankMatches(/^ {0,3}(`{3,}|~{3,})[\s\S]*?^\1[ \t]*$/gm);
     blankMatches(/^ {0,3}(?:[-*_][ \t]*){3,}$/gm);
-    blankMatches(/^[ \t]*\|[\s:|-]+\|[ \t]*$/gm);
+    blankMatches(/^[ \t]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/gm);
     blankMatches(/^\[\^[^\]]+\]:[^\n]*/gm);
     blankMatches(/^ {0,3}#{1,6}[ \t]+/gm);
     blankMatches(/^[ \t]{0,3}>[ \t]?/gm);
@@ -60,6 +60,9 @@ function maskMarkdown(content: string): string {
     blankMatches(/\*{1,3}|_{1,3}|~~|==/g);
     blankMatches(/\$+/g);
     blankMatches(/`+/g);
+    for (let i = 0; i < out.length; i += 1) {
+        if (out[i] === '|') out[i] = ',';
+    }
     const keepLabel = (pattern: RegExp, offset: number) => {
         for (const match of content.matchAll(pattern)) {
             const at = match.index ?? 0;

@@ -22,6 +22,7 @@ import {
   resetMermaidNode,
   toggleCodeBlockCollapse,
 } from '../../lib/markdown/enhance'
+import { applyInlineStyles } from '../../lib/wechat/render'
 import { updateTaskAtSourceLine } from '../../editor/commands'
 import { useUi } from '../../store/ui'
 import { useNotes, findNoteByTitle } from '../../store/notes'
@@ -63,6 +64,7 @@ export const Preview = memo(function Preview({
   const setLightbox = useUi((s) => s.setLightbox)
   const openView = useUi((s) => s.openView)
   const toast = useUi((s) => s.toast)
+  const publishTheme = useUi((s) => s.publishTheme)
   const openNote = useNotes((s) => s.openNote)
   const createNote = useNotes((s) => s.createNote)
   const editContent = useNotes((s) => s.editContent)
@@ -118,6 +120,7 @@ export const Preview = memo(function Preview({
     let previousSpace = false
     for (let i = 0; i < full.length; i += 1) {
       const ch = full[i] ?? ''
+      if (ch === ',') continue
       if (/\s/.test(ch)) {
         if (!previousSpace) {
           normalized += ' '
@@ -130,7 +133,7 @@ export const Preview = memo(function Preview({
         previousSpace = false
       }
     }
-    const needle = sentence.replace(/\s+/g, ' ').trim()
+    const needle = sentence.replace(/,/g, '').replace(/\s+/g, ' ').trim()
     const found = normalized.indexOf(needle)
     if (found < 0) {
       registry.delete('inkstone-tts')
@@ -255,6 +258,13 @@ export const Preview = memo(function Preview({
 
       restorePreviewInteractionState(staging, capturePreviewInteractionState(hostRef.current))
 
+      // 公众号排版：把选定主题的内联样式套到预览内容上，预览与复制共用同一套样式。
+      // 'none' 时保持 inkstone 原生 .ink-prose 样式，不影响代码折叠/Mermaid/灯箱等交互。
+      if (publishTheme !== 'none') {
+        const themed = applyInlineStyles(staging.innerHTML, publishTheme)
+        staging.innerHTML = themed
+      }
+
       const nextHtml = staging.innerHTML
       committedSourceRef.current = debounced
       if (nextHtml !== committedHtmlRef.current) {
@@ -282,6 +292,7 @@ export const Preview = memo(function Preview({
     settings.preview.mermaid,
     settings.preview.codeBlockCollapse,
     settings.preview.codeBlockCollapseLines,
+    publishTheme,
     theme,
   ])
 

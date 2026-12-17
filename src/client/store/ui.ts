@@ -72,6 +72,8 @@ interface UiState {
   accent: AccentName
   background: BackgroundName
   fontScale: number
+  /** 公众号排版主题 id；'none' 表示不套用，沿用 inkstone 原生预览样式。 */
+  publishTheme: string
 
 
   setLayout: (patch: Partial<Pick<UiState, 'navWidth' | 'listWidth' | 'splitRatio' | 'workspaceSplitRatio'>>) => void
@@ -103,6 +105,7 @@ interface UiState {
   toast: (input: Omit<ToastItem, 'id' | 'duration' | 'tone'> & { tone?: ToastItem['tone']; duration?: number }) => string
   dismissToast: (id: string) => void
   applyAppearance: (patch: { theme?: ThemePref; accent?: AccentName; background?: BackgroundName; fontScale?: number }) => void
+  setPublishTheme: (id: string) => void
 }
 
 export const PANEL_WIDTHS = {
@@ -138,6 +141,7 @@ const DEFAULTS = {
   accent: 'indigo' as AccentName,
   background: 'paper' as BackgroundName,
   fontScale: 16,
+  publishTheme: 'none',
 }
 
 const PERSISTED_KEYS = [
@@ -163,6 +167,7 @@ const PERSISTED_KEYS = [
   'accent',
   'background',
   'fontScale',
+  'publishTheme',
 ] as const
 
 function loadPersisted(): Partial<UiState> {
@@ -228,6 +233,7 @@ function loadPersisted(): Partial<UiState> {
       out.background = value.background as BackgroundName
     }
     if (isFiniteNumber(value.fontScale)) out.fontScale = clamp(Math.round(value.fontScale), 13, 22)
+    if (typeof value.publishTheme === 'string') out.publishTheme = value.publishTheme.slice(0, 64)
     if (!out.workspaceSecondaryNoteId) {
       out.workspacePrimaryNoteId = null
       out.activeWorkspacePane = 'primary'
@@ -497,6 +503,8 @@ export const useUi = create<UiState>((set, get) => ({
     }
     applyThemeToDom(get())
   },
+
+  setPublishTheme: (id) => set({ publishTheme: id }),
 }))
 
 lastPersisted = serializedPersistedState(useUi.getState())

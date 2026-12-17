@@ -24,6 +24,7 @@ import { Preview } from '../preview/Preview';
 import { Outline } from '../preview/Outline';
 import { SplitResizer } from '../shell/Resizer';
 import { EditorToolbar } from './EditorToolbar';
+import { PublishMenu } from './PublishMenu';
 import { TtsHeaderWidget } from './TtsHeaderWidget';
 import { BacklinksPanel } from './BacklinksPanel';
 import { SaveIndicator } from '../shell/SaveIndicator';
@@ -445,7 +446,7 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
             </span>)}
         </div>
 
-        <div className="hidden min-w-0 flex-1 justify-center md:flex">
+        <div className="flex min-w-0 flex-1 justify-center">
           <TtsHeaderWidget
             noteId={note.id}
             title={note.title}
@@ -456,15 +457,7 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5">
-          <div className="md:hidden">
-            <TtsHeaderWidget
-              noteId={note.id}
-              title={note.title}
-              content={content}
-              lang={locale === 'zh-CN' ? 'zh-CN' : 'en-US'}
-              onLocate={locateSentence}
-            />
-          </div>
+          <PublishMenu content={content} />
           {layout === 'live' && (<button
             type="button"
             role="switch"
@@ -547,13 +540,6 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
               </IconButton>
             </Tooltip>)}
           </>)}
-          <TtsHeaderWidget
-            noteId={note.id}
-            title={note.title}
-            content={content}
-            lang={locale === 'zh-CN' ? 'zh-CN' : 'en-US'}
-            onLocate={locateSentence}
-          />
         </div>
       </header>
 
