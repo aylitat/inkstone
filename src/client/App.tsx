@@ -3,6 +3,7 @@ import { ConfirmHost } from './components/overlay'
 import { Toaster } from './components/feedback'
 import { Spinner } from './components/primitives'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { TtsPlayerBar } from './features/shell/TtsPlayerBar'
 import { LoginPage } from './features/auth/LoginPage'
 import { dismissBootScreen } from './lib/boot'
 import { t, useLocale } from './lib/i18n'
@@ -60,6 +61,7 @@ export function App() {
           </Suspense>
         </ErrorBoundary>
         <Toaster />
+        <TtsPlayerBar />
       </>
     )
   }
@@ -76,6 +78,7 @@ export function App() {
         )}
       </ErrorBoundary>
       <Toaster />
+      <TtsPlayerBar />
       <ConfirmHost />
     </>
   )

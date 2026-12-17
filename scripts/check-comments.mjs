@@ -132,6 +132,33 @@ const allowed = new Map([
     "// Never move the client's cursor backwards, even if it reported a",
     "// seq ahead of the server (e.g. data was trimmed).",
   ]],
+  ["src/client/lib/tts.ts", [
+    "/** Masks non-spoken Markdown so speech offsets map exactly onto source offsets. */",
+    "/** Splits text into offset-preserving chunks at sentence boundaries. */",
+    "/** Finds the sentence range around a source offset for live highlighting. */",
+    "/** Owns speech synthesis state outside React so playback survives note and view changes. */",
+    "/** Returns the cached immutable snapshot required by useSyncExternalStore. */",
+    "/** Registers a listener that is called whenever playback state changes. */",
+    "/** Reports whether the current browser exposes the Web Speech synthesis API. */",
+    "/** Starts speaking a note; the queue lives here, not in any component. */",
+    "/** Pauses the active utterance without discarding the remaining queue. */",
+    "/** Resumes an utterance that was previously paused. */",
+    "/** Toggles between paused and playing for the active utterance. */",
+    "/** Stops playback, clears the queue, and hides the global player. */",
+    "/** Applies a new volume to the state and the active utterance. */",
+    "/** Applies a new speaking rate to the state and the active utterance. */",
+    "// Chrome can stay paused after cancel, which would block the next speak call.",
+    "/** Subscribes React components to the global player state. */",
+  ]],
+  ["src/client/features/shell/TtsPlayerBar.tsx", [
+    "/** Renders the single global speech control; it stays mounted across note switches. */",
+  ]],
+  ["src/client/editor/tts-highlight.ts", [
+    "/** Highlights the sentence currently being spoken by the global TTS player. */",
+  ]],
+  ["src/client/features/workspace/TtsHeaderWidget.tsx", [
+    "/** Compact in-header controls for the global speech player. */",
+  ]],
 ])
 const found = new Map()
 const failures = []

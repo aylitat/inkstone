@@ -3,6 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { EditorView } from '@codemirror/view';
 import { ArrowLeft, Columns2, Download, Eye, FileCode, FileDown, FileText, FolderClosed, Hash, History, Link as LinkIcon, ListTree, MoreHorizontal, PanelRightClose, Pencil, Plus, Share2, Star, X, } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { setTtsHighlight } from '../../editor/tts-highlight';
+import { useTtsPlayer } from '../../lib/tts';
 import { api } from '../../lib/api';
 import { readingMinutes } from '@shared/markdown-utils';
 import { LIMITS } from '@shared/constants';
@@ -22,6 +24,7 @@ import { Preview } from '../preview/Preview';
 import { Outline } from '../preview/Outline';
 import { SplitResizer } from '../shell/Resizer';
 import { EditorToolbar } from './EditorToolbar';
+import { TtsHeaderWidget } from './TtsHeaderWidget';
 import { BacklinksPanel } from './BacklinksPanel';
 import { SaveIndicator } from '../shell/SaveIndicator';
 import type { Heading } from '../../lib/markdown/renderer';
@@ -42,6 +45,7 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
     grouped?: boolean;
 } = {}) {
     const { note, content, loaded } = useActiveNote(pane);
+    const ttsState = useTtsPlayer();
     const loadError = useNotes((s) => note ? s.noteLoadErrors[note.id] : undefined);
     const settings = useSession((s) => s.settings);
     const userId = useSession((s) => s.user?.id);
@@ -73,6 +77,7 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
     const titleInputRef = useRef<HTMLInputElement>(null);
     const moreButtonRef = useRef<HTMLButtonElement>(null);
     const exportMenuRef = useRef<HTMLButtonElement>(null);
+    const pendingLocateRef = useRef(false);
     const [view, setView] = useState<EditorView | null>(null);
     const readingKey = userId && note ? readingPositionKey(userId, note.id) : null;
     const pendingReadingRef = useRef<{ key: string; position: ReturnType<typeof captureReadingPosition> } | null>(null);
@@ -126,6 +131,20 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
             scroller.removeEventListener('scroll', onScroll);
         };
     }, [readingKey, saveReadingPosition]);
+    useEffect(() => {
+        if (!view) return;
+        const range = ttsState.noteId && ttsState.noteId === note?.id ? ttsState.highlight : null;
+        view.dispatch({ effects: setTtsHighlight.of(range) });
+    }, [view, ttsState.noteId, ttsState.highlight, note?.id]);
+    useEffect(() => {
+        if (!view || !pendingLocateRef.current) return;
+        const range = ttsState.highlight;
+        if (!range) return;
+        pendingLocateRef.current = false;
+        const at = Math.min(range.from, view.state.doc.length);
+        view.dispatch({ selection: { anchor: at }, scrollIntoView: true });
+        view.focus();
+    }, [view, ttsState.highlight]);
     const [headings, setHeadings] = useState<Heading[]>([]);
     const [moreMenuOpen, setMoreMenuOpen] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
@@ -302,6 +321,17 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
                 tone: 'danger',
             });
         }
+    };
+    const locateSentence = () => {
+        if (!ttsState.highlight) return;
+        if (!view) {
+            pendingLocateRef.current = true;
+            setEditorLayout('live');
+            return;
+        }
+        const at = Math.min(ttsState.highlight.from, view.state.doc.length);
+        view.dispatch({ selection: { anchor: at }, scrollIntoView: true });
+        view.focus();
     };
     const exportMenuItems: MenuItem[] = [
         { id: 'md', label: t("workspace.export_markdown"), icon: <FileText size={13}/>, onSelect: () => void exportNote('md') },
@@ -490,6 +520,13 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
               </IconButton>
             </Tooltip>)}
           </>)}
+          <TtsHeaderWidget
+            noteId={note.id}
+            title={note.title}
+            content={content}
+            lang={locale === 'zh-CN' ? 'zh-CN' : 'en-US'}
+            onLocate={locateSentence}
+          />
         </div>
       </header>
 
