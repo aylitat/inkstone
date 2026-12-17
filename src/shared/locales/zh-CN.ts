@@ -1113,6 +1113,7 @@ export const ZH_CN_MESSAGES = {
     "tts.now_reading": "正在朗读",
     "tts.player_label": "语音播放器",
     "tts.pause": "暂停",
+    "tts.play": "播放",
     "tts.resume": "继续播放",
     "tts.stop": "停止",
     "tts.unsupported": "当前浏览器不支持语音朗读。",

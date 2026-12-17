@@ -138,6 +138,7 @@ const allowed = new Map([
     "/** Finds the sentence range around a source offset for live highlighting. */",
     "/** Owns speech synthesis state outside React so playback survives note and view changes. */",
     "/** Returns the cached immutable snapshot required by useSyncExternalStore. */",
+    "/** Returns the offset-preserving speech text used by the preview highlighter. */",
     "/** Registers a listener that is called whenever playback state changes. */",
     "/** Reports whether the current browser exposes the Web Speech synthesis API. */",
     "/** Starts speaking a note; the queue lives here, not in any component. */",
@@ -157,7 +158,7 @@ const allowed = new Map([
     "/** Highlights the sentence currently being spoken by the global TTS player. */",
   ]],
   ["src/client/features/workspace/TtsHeaderWidget.tsx", [
-    "/** Compact in-header controls for the global speech player. */",
+    "/** Always-visible in-header controls for the global speech player. */",
   ]],
 ])
 const found = new Map()

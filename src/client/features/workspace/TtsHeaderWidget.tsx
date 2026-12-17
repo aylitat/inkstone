@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
-import { Crosshair, Pause, Play, SlidersHorizontal, Square, Volume2 } from 'lucide-react';
+import { Crosshair, Pause, Play, SlidersHorizontal, Square } from 'lucide-react';
 import { IconButton } from '../../components/primitives';
 import { Tooltip, useClickOutside } from '../../components/overlay';
 import { t } from '../../lib/i18n';
 import { ttsPlayer, useTtsPlayer } from '../../lib/tts';
 
-/** Compact in-header controls for the global speech player. */
+/** Always-visible in-header controls for the global speech player. */
 export function TtsHeaderWidget({ noteId, title, content, lang, onLocate }: {
     noteId: string;
     title: string;
@@ -19,39 +19,40 @@ export function TtsHeaderWidget({ noteId, title, content, lang, onLocate }: {
     const panelRef = useRef<HTMLDivElement>(null);
     useClickOutside([rootRef, panelRef], settingsOpen, () => setSettingsOpen(false));
 
-    if (state.status === 'idle' || state.noteId !== noteId) {
-        const label = t('workspace.read_aloud');
-        return (
-            <Tooltip label={label}>
-                <IconButton label={label} size="sm" onClick={() => ttsPlayer.play(content, { noteId, title, lang })}>
-                    <Volume2 size={14} />
-                </IconButton>
-            </Tooltip>
-        );
-    }
-
-    const playing = state.status === 'playing';
-    const action = playing ? t('tts.pause') : t('tts.resume');
+    const readingHere = state.status !== 'idle' && state.noteId === noteId;
+    const playing = readingHere && state.status === 'playing';
+    const start = () => {
+        if (readingHere) {
+            if (state.status === 'paused') ttsPlayer.resume();
+            return;
+        }
+        ttsPlayer.play(content, { noteId, title, lang });
+    };
     return (
         <div ref={rootRef} className="relative flex shrink-0 items-center gap-0.5">
-            <Tooltip label={action}>
-                <IconButton label={action} size="sm" active={playing} onClick={ttsPlayer.toggle}>
-                    {playing ? <Pause size={13} /> : <Play size={13} />}
+            <Tooltip label={t('tts.play')}>
+                <IconButton label={t('tts.play')} size="sm" active={playing} onClick={start}>
+                    <Play size={13} />
+                </IconButton>
+            </Tooltip>
+            <Tooltip label={t('tts.pause')}>
+                <IconButton label={t('tts.pause')} size="sm" disabled={!playing} onClick={ttsPlayer.pause}>
+                    <Pause size={13} />
+                </IconButton>
+            </Tooltip>
+            <Tooltip label={t('tts.stop')}>
+                <IconButton label={t('tts.stop')} size="sm" disabled={state.status === 'idle'} onClick={ttsPlayer.stop}>
+                    <Square size={12} />
                 </IconButton>
             </Tooltip>
             <Tooltip label={t('tts.locate')}>
-                <IconButton label={t('tts.locate')} size="sm" onClick={onLocate}>
+                <IconButton label={t('tts.locate')} size="sm" disabled={state.status === 'idle'} onClick={onLocate}>
                     <Crosshair size={14} />
                 </IconButton>
             </Tooltip>
             <Tooltip label={t('tts.settings')}>
                 <IconButton label={t('tts.settings')} size="sm" active={settingsOpen} onClick={() => setSettingsOpen((open) => !open)}>
                     <SlidersHorizontal size={14} />
-                </IconButton>
-            </Tooltip>
-            <Tooltip label={t('tts.stop')}>
-                <IconButton label={t('tts.stop')} size="sm" onClick={ttsPlayer.stop}>
-                    <Square size={12} />
                 </IconButton>
             </Tooltip>
             {settingsOpen && (

@@ -323,7 +323,12 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
         }
     };
     const locateSentence = () => {
-        if (!ttsState.highlight) return;
+        if (!ttsState.highlight || !ttsState.noteId) return;
+        if (ttsState.noteId !== note.id) {
+            pendingLocateRef.current = true;
+            void useNotes.getState().openNote(ttsState.noteId);
+            return;
+        }
         if (!view) {
             pendingLocateRef.current = true;
             setEditorLayout('live');
@@ -437,7 +442,26 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
             </span>)}
         </div>
 
+        <div className="hidden min-w-0 flex-1 justify-center md:flex">
+          <TtsHeaderWidget
+            noteId={note.id}
+            title={note.title}
+            content={content}
+            lang={locale === 'zh-CN' ? 'zh-CN' : 'en-US'}
+            onLocate={locateSentence}
+          />
+        </div>
+
         <div className="flex shrink-0 items-center gap-0.5">
+          <div className="md:hidden">
+            <TtsHeaderWidget
+              noteId={note.id}
+              title={note.title}
+              content={content}
+              lang={locale === 'zh-CN' ? 'zh-CN' : 'en-US'}
+              onLocate={locateSentence}
+            />
+          </div>
           {layout === 'live' && (<button
             type="button"
             role="switch"

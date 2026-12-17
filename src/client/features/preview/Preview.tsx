@@ -30,6 +30,7 @@ import { previewSourceAnchors } from './preview-anchors'
 import { moveMarkdownTabFocus, selectMarkdownTab } from './markdown-tabs'
 import { capturePreviewInteractionState, restorePreviewInteractionState } from './preview-state'
 import { preferredScrollBehavior } from '../../lib/motion'
+import { toSpeechText, useTtsPlayer } from '../../lib/tts'
 
 export interface PreviewProps {
   content: string
@@ -85,6 +86,86 @@ export const Preview = memo(function Preview({
   const wikiNavigationRef = useRef(0)
   const wikiScrollCleanupRef = useRef<() => void>(() => {})
   const [mermaidEpoch, setMermaidEpoch] = useState(0)
+  const ttsState = useTtsPlayer()
+  const speechText = useMemo(() => toSpeechText(content), [content])
+  useEffect(() => {
+    const css = (globalThis as { CSS?: { highlights?: { set(name: string, value: unknown): void; delete(name: string): void } } }).CSS
+    const HighlightCtor = (globalThis as { Highlight?: new (...ranges: Range[]) => unknown }).Highlight
+    const registry = css?.highlights
+    if (!registry || !HighlightCtor) return
+    const host = hostRef.current
+    if (!host || !ttsState.highlight || !noteId || ttsState.noteId !== noteId) {
+      registry.delete('inkstone-tts')
+      return
+    }
+    const sentence = speechText.slice(ttsState.highlight.from, ttsState.highlight.to).trim()
+    if (!sentence) {
+      registry.delete('inkstone-tts')
+      return
+    }
+    const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT)
+    const nodes: Text[] = []
+    let current: Node | null = walker.nextNode()
+    let full = ''
+    while (current) {
+      const text = current as Text
+      nodes.push(text)
+      full += text.nodeValue ?? ''
+      current = walker.nextNode()
+    }
+    let normalized = ''
+    const offsets: number[] = []
+    let previousSpace = false
+    for (let i = 0; i < full.length; i += 1) {
+      const ch = full[i] ?? ''
+      if (/\s/.test(ch)) {
+        if (!previousSpace) {
+          normalized += ' '
+          offsets.push(i)
+        }
+        previousSpace = true
+      } else {
+        normalized += ch
+        offsets.push(i)
+        previousSpace = false
+      }
+    }
+    const needle = sentence.replace(/\s+/g, ' ').trim()
+    const found = normalized.indexOf(needle)
+    if (found < 0) {
+      registry.delete('inkstone-tts')
+      return
+    }
+    const from = offsets[found] ?? 0
+    const to = (offsets[found + needle.length - 1] ?? from) + 1
+    let startNode: Text | undefined
+    let startOffset = 0
+    let endNode: Text | undefined
+    let endOffset = 0
+    let cursor = 0
+    for (const node of nodes) {
+      const length = node.nodeValue?.length ?? 0
+      if (!startNode && from >= cursor && from <= cursor + length) {
+        startNode = node
+        startOffset = from - cursor
+      }
+      if (startNode && to <= cursor + length) {
+        endNode = node
+        endOffset = to - cursor
+        break
+      }
+      cursor += length
+    }
+    if (!startNode || !endNode) {
+      registry.delete('inkstone-tts')
+      return
+    }
+    const range = document.createRange()
+    range.setStart(startNode, Math.min(startOffset, startNode.nodeValue?.length ?? 0))
+    range.setEnd(endNode, Math.min(endOffset, endNode.nodeValue?.length ?? 0))
+    registry.set('inkstone-tts', new HighlightCtor(range))
+    return () => registry.delete('inkstone-tts')
+  }, [ttsState.highlight, ttsState.noteId, noteId, speechText, committedHtml])
 
 
   const htmlObj = useMemo(() => ({ __html: committedHtml }), [committedHtml])

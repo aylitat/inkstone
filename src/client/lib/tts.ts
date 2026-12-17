@@ -279,6 +279,11 @@ class TtsPlayer {
     };
 }
 
+/** Returns the offset-preserving speech text used by the preview highlighter. */
+export function toSpeechText(markdown: string): string {
+    return maskMarkdown(markdown);
+}
+
 export const ttsPlayer = new TtsPlayer();
 
 /** Subscribes React components to the global player state. */

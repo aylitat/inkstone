@@ -1112,6 +1112,7 @@ export const EN_US_MESSAGES = {
     "tts.now_reading": "Now reading",
     "tts.player_label": "Speech player",
     "tts.pause": "Pause",
+    "tts.play": "Play",
     "tts.resume": "Resume",
     "tts.stop": "Stop",
     "tts.unsupported": "Speech synthesis is not supported in this browser.",
