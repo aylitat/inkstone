@@ -23,6 +23,7 @@ import {
   toggleCodeBlockCollapse,
 } from '../../lib/markdown/enhance'
 import { applyInlineStyles } from '../../lib/wechat/render'
+import { adaptPreviewToDark } from '../../lib/wechat/dark'
 import { updateTaskAtSourceLine } from '../../editor/commands'
 import { useUi } from '../../store/ui'
 import { useNotes, findNoteByTitle } from '../../store/notes'
@@ -260,9 +261,10 @@ export const Preview = memo(function Preview({
 
       // 公众号排版：把选定主题的内联样式套到预览内容上，预览与复制共用同一套样式。
       // 'none' 时保持 inkstone 原生 .ink-prose 样式，不影响代码折叠/Mermaid/灯箱等交互。
+      // 暗色 UI 下再做配色适配，仅改变预览观感，不影响复制出去的浅色原样。
       if (publishTheme !== 'none') {
         const themed = applyInlineStyles(staging.innerHTML, publishTheme)
-        staging.innerHTML = themed
+        staging.innerHTML = theme === 'dark' ? adaptPreviewToDark(themed) : themed
       }
 
       const nextHtml = staging.innerHTML
