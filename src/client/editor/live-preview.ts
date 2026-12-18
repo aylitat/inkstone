@@ -11,6 +11,7 @@ import { decodeDataValue } from '../lib/markdown/data-attr';
 import { findNoteByTitle, useNotes } from '../store/notes';
 import { useUi } from '../store/ui';
 import { selectMarkdownTab, moveMarkdownTabFocus } from '../features/preview/markdown-tabs';
+import { copyText } from '../lib/clipboard';
 
 const focusChanged = StateEffect.define<boolean>();
 const refresh = StateEffect.define<boolean>();
@@ -66,8 +67,9 @@ class RenderedBlock extends WidgetType {
             if (copy) {
                 event.preventDefault();
                 const code = copy.closest('.code-block')?.querySelector('pre')?.textContent ?? '';
-                void navigator.clipboard?.writeText(code).then(() => useUi.getState().toast({ title: t('common.copied') }))
-                    .catch(() => useUi.getState().toast({ title: t('preview.could_not_copy'), tone: 'danger' }));
+                void copyText(code).then((success) => useUi.getState().toast(success
+                    ? { title: t('common.copied') }
+                    : { title: t('preview.could_not_copy'), tone: 'danger' }));
                 return;
             }
             if (target.closest('summary')) return;

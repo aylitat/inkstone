@@ -14,6 +14,7 @@ import { Tooltip } from '../../components/overlay';
 import { useUi } from '../../store/ui';
 import { moveMarkdownTabFocus, selectMarkdownTab } from '../preview/markdown-tabs';
 import { t, useLocale } from "../../lib/i18n";
+import { copyText } from '../../lib/clipboard';
 
 export function SharePage({ slug }: {
     slug: string;
@@ -135,11 +136,11 @@ export function SharePage({ slug }: {
         const copyButton = target.closest<HTMLElement>('[data-copy]');
         if (copyButton) {
             const code = copyButton.closest('.code-block')?.querySelector('pre')?.textContent ?? '';
-            if (!navigator.clipboard?.writeText) {
-                toast({ title: t("preview.could_not_copy"), tone: 'danger' });
-                return;
-            }
-            void navigator.clipboard.writeText(code).then(() => {
+            void copyText(code).then((success) => {
+                if (!success) {
+                    toast({ title: t("preview.could_not_copy"), tone: 'danger' });
+                    return;
+                }
                 if (!hostRef.current?.contains(copyButton))
                     return;
                 const existingTimer = copyResetTimersRef.current.get(copyButton);
@@ -155,7 +156,7 @@ export function SharePage({ slug }: {
                     copyResetTimersRef.current.delete(copyButton);
                 }, 900);
                 copyResetTimersRef.current.set(copyButton, timer);
-            }).catch(() => toast({ title: t("preview.could_not_copy"), tone: 'danger' }));
+            });
             return;
         }
         const collapseButton = target.closest<HTMLButtonElement>('[data-code-collapse]');

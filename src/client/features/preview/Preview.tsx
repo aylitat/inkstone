@@ -33,6 +33,7 @@ import { moveMarkdownTabFocus, selectMarkdownTab } from './markdown-tabs'
 import { capturePreviewInteractionState, restorePreviewInteractionState } from './preview-state'
 import { preferredScrollBehavior } from '../../lib/motion'
 import { toSpeechText, useTtsPlayer } from '../../lib/tts'
+import { copyText } from '../../lib/clipboard'
 
 export interface PreviewProps {
   content: string
@@ -343,28 +344,25 @@ export const Preview = memo(function Preview({
     const copyButton = target.closest<HTMLElement>('[data-copy]')
     if (copyButton) {
       const code = copyButton.closest('.code-block')?.querySelector('pre')?.textContent ?? ''
-      if (!navigator.clipboard?.writeText) {
-        toast({ title: t("preview.could_not_copy"), tone: 'danger' })
-        return
-      }
-      void navigator.clipboard
-        .writeText(code)
-        .then(() => {
-          if (!hostRef.current?.contains(copyButton)) return
-          const existingTimer = copyResetTimersRef.current.get(copyButton)
-          if (existingTimer !== undefined) window.clearTimeout(existingTimer)
-          copyButton.textContent = t("common.copied")
-          copyButton.classList.add('copied')
-          const timer = window.setTimeout(() => {
-            if (hostRef.current?.contains(copyButton)) {
-              copyButton.textContent = t("common.copy")
-              copyButton.classList.remove('copied')
-            }
-            copyResetTimersRef.current.delete(copyButton)
-          }, 900)
-          copyResetTimersRef.current.set(copyButton, timer)
-        })
-        .catch(() => toast({ title: t("preview.could_not_copy"), tone: 'danger' }))
+      void copyText(code).then((success) => {
+        if (!success) {
+          toast({ title: t("preview.could_not_copy"), tone: 'danger' })
+          return
+        }
+        if (!hostRef.current?.contains(copyButton)) return
+        const existingTimer = copyResetTimersRef.current.get(copyButton)
+        if (existingTimer !== undefined) window.clearTimeout(existingTimer)
+        copyButton.textContent = t("common.copied")
+        copyButton.classList.add('copied')
+        const timer = window.setTimeout(() => {
+          if (hostRef.current?.contains(copyButton)) {
+            copyButton.textContent = t("common.copy")
+            copyButton.classList.remove('copied')
+          }
+          copyResetTimersRef.current.delete(copyButton)
+        }, 900)
+        copyResetTimersRef.current.set(copyButton, timer)
+      })
       return
     }
 
