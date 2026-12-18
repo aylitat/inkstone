@@ -297,6 +297,8 @@ export const ZH_CN_MESSAGES = {
     "editor.tab_2": "标签 2",
     "editor.upload_failed_value0": "<!-- 上传失败：{value0} -->",
     "editor.uploading_value0": "![上传中 {value0}…]()",
+    "editor.converting_docx_value0": "![正在转换 Word 文档 {value0}…]()",
+    "editor.docx_failed_value0": "<!-- Word 文档转换失败：{value0} -->",
     "feedback.dismiss": "关闭提示",
     "graph.building_graph": "正在计算关系…",
     "graph.all_folders": "全部文件夹",

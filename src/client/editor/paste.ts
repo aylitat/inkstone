@@ -2,6 +2,7 @@ import { EditorSelection } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { truncateText } from '@shared/text-utils';
 import { t } from "../lib/i18n";
+import { docxToMarkdown, isDocxFile } from './doc-paste';
 
 
 export interface PasteHandlers {
@@ -92,29 +93,42 @@ export function pasteExtension(handlers: PasteHandlers) {
     });
 }
 export async function insertFiles(view: EditorView, files: File[], handlers: PasteHandlers): Promise<void> {
-
-
     const pending = files.map((file) => {
+        const isDocx = isDocxFile(file);
         const range = view.state.selection.main;
-        const marker = `<!-- inkstone-upload:${uploadId()} -->`;
-        const placeholder = `${t("editor.uploading_value0", { value0: escapeMarkdownLabel(file.name) })}${marker}`;
+        const marker = `<!-- inkstone-${isDocx ? 'docx' : 'upload'}:${uploadId()} -->`;
+        const label = isDocx
+            ? t("editor.converting_docx_value0", { value0: escapeMarkdownLabel(file.name) })
+            : t("editor.uploading_value0", { value0: escapeMarkdownLabel(file.name) });
+        const placeholder = `${label}${marker}`;
         view.dispatch({
             changes: { from: range.from, to: range.to, insert: placeholder },
             selection: EditorSelection.cursor(range.from + placeholder.length),
             userEvent: 'input.paste',
         });
-        return { file, placeholder };
+        return { file, placeholder, isDocx };
     });
-    await Promise.all(pending.map(async ({ file, placeholder }) => {
-        let result: Awaited<ReturnType<PasteHandlers['uploadFile']>> = null;
-        try {
-            result = await handlers.uploadFile(file);
+    await Promise.all(pending.map(async ({ file, placeholder, isDocx }) => {
+        let markdown: string;
+        if (isDocx) {
+            try {
+                markdown = await docxToMarkdown(await file.arrayBuffer());
+            }
+            catch {
+                markdown = t("editor.docx_failed_value0", { value0: safeHtmlComment(file.name) });
+            }
         }
-        catch {
+        else {
+            let result: Awaited<ReturnType<PasteHandlers['uploadFile']>> = null;
+            try {
+                result = await handlers.uploadFile(file);
+            }
+            catch {
+            }
+            markdown = result
+                ? uploadedFileMarkdown(result)
+                : t("editor.upload_failed_value0", { value0: safeHtmlComment(file.name) });
         }
-        const markdown = result
-            ? uploadedFileMarkdown(result)
-            : t("editor.upload_failed_value0", { value0: safeHtmlComment(file.name) });
         if (!view.dom.isConnected) {
             handlers.replaceDetachedUpload?.(placeholder, markdown);
             return;

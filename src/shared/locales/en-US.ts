@@ -296,6 +296,8 @@ export const EN_US_MESSAGES = {
     "editor.tab_2": "Tab 2",
     "editor.upload_failed_value0": "<!-- Upload failed: {value0} -->",
     "editor.uploading_value0": "![Uploading {value0}…]()",
+    "editor.converting_docx_value0": "![Converting Word document {value0}…]()",
+    "editor.docx_failed_value0": "<!-- Word conversion failed: {value0} -->",
     "feedback.dismiss": "Dismiss",
     "graph.building_graph": "Building graph…",
     "graph.all_folders": "All folders",

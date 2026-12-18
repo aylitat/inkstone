@@ -157,6 +157,12 @@ const allowed = new Map([
   ["src/client/editor/tts-highlight.ts", [
     "/** Highlights the sentence currently being spoken by the global TTS player. */",
   ]],
+  ["src/client/editor/doc-paste.ts", [
+    "/** Returns true when a pasted/dropped file is a Word .docx document (MIME type or extension). */",
+    "/** Builds a turndown instance with GFM table and strikethrough rules so Word formatting survives the HTML → Markdown step. */",
+    "/** Converts an HTML table element into a GFM pipe table, escaping cell pipes to keep the table valid. */",
+    "/** Converts a Word .docx ArrayBuffer to Markdown via mammoth (docx → HTML) then turndown (HTML → Markdown). */",
+  ]],
   ["src/client/features/workspace/TtsHeaderWidget.tsx", [
     "/** Always-visible in-header controls for the global speech player. */",
   ]],
