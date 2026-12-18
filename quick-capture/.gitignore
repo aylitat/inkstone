@@ -1,0 +1,14 @@
+# Rust 编译产物（Tauri）
+desktop/src-tauri/target/
+
+# 前端构建产物
+desktop/dist/
+extension/dist/
+
+# 依赖
+node_modules/
+desktop/node_modules/
+extension/node_modules/
+
+# Tauri 生成的权限 schema（构建时自动重建）
+desktop/src-tauri/gen/

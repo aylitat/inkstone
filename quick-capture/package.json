@@ -1,0 +1,16 @@
+{
+  "name": "inkstone-quick-capture",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Quick Capture entrypoint. Install dependencies and run commands from the project root (f:/project/inkstone), not here.",
+  "scripts": {
+    "dev": "npm --prefix desktop run tauri:dev",
+    "tauri:dev": "npm --prefix desktop run tauri:dev",
+    "tauri:build": "npm --prefix desktop run tauri:build",
+    "build:desktop": "npm --prefix desktop run build",
+    "build:extension": "npm --prefix extension run build",
+    "build": "npm run build:desktop && npm run build:extension",
+    "typecheck": "npm --prefix desktop run typecheck && npm --prefix extension run typecheck"
+  }
+}

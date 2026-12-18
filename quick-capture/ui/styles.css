@@ -1,0 +1,187 @@
+/** quick-capture UI 组件共用样式；两端各自引入。 */
+button, input, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid #394154;
+  background: #202635;
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+
+button:hover { background: #2b3345; }
+button:disabled { opacity: 0.5; cursor: default; }
+
+/* 文件夹 */
+.folder-select { position: relative; }
+
+.folder-trigger {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 12px;
+  color: #aab3c5;
+}
+
+.folder-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 180px;
+  overflow: auto;
+  background: #202635;
+  border: 1px solid #394154;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.folder-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.folder-menu button.active { color: #8fb0ff; }
+
+/* 标签 */
+.tag-input { position: relative; }
+
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  border: 1px solid #394154;
+  background: #111521;
+  border-radius: 6px;
+  padding: 5px 7px;
+}
+
+.tag-chips input {
+  flex: 1;
+  min-width: 100px;
+  border: none;
+  background: transparent;
+  outline: none;
+  padding: 2px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #2a3550;
+  color: #bcd0ff;
+  border-radius: 10px;
+  padding: 2px 7px;
+  font-size: 12px;
+}
+
+.tag-chip button {
+  border: none;
+  background: transparent;
+  padding: 0 2px;
+  color: #9fb0d0;
+}
+
+.tag-suggestions {
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  background: #202635;
+  border: 1px solid #394154;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.tag-suggestions button {
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+/* 上传队列：默认收起，右下角小尺寸 */
+.upload-queue {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 50;
+  max-width: 260px;
+  border: 1px solid #394154;
+  border-radius: 8px;
+  background: #1d2230ee;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  font-size: 11px;
+}
+
+.upload-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  padding: 4px 6px;
+}
+
+.upload-thumbs { display: flex; gap: 2px; }
+
+.upload-thumbs img {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid #394154;
+}
+
+.upload-count { color: #aab3c5; }
+
+.upload-list {
+  max-height: 180px;
+  overflow: auto;
+  border-top: 1px solid #2b3242;
+  padding: 4px;
+}
+
+.upload-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+}
+
+.upload-row img {
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.upload-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-status { font-size: 11px; color: #8fd39b; }
+.upload-status.uploading { color: #ffd479; }
+.upload-status.error { color: #ff8f8f; }
+
+.upload-row button { border: none; background: transparent; padding: 0 4px; }
+
+.upload-queue.expanded .upload-summary { width: 100%; }

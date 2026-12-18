@@ -1,0 +1,25 @@
+[package]
+name = "inkstone-quick-capture"
+version = "0.1.0"
+description = "Inkstone Quick Capture desktop tray app"
+authors = ["Inkstone"]
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "inkstone_quick_capture_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-store = "2"
+tauri-plugin-autostart = "2"
+# Rust 侧发 MCP 请求：浏览器 webview 的 fetch 会带 Origin 头，被服务端白名单拒绝（403）。
+# reqwest 是原生 HTTP 客户端，不带 Origin，可绕过该校验。
+reqwest = { version = "0.13", features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

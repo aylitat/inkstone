@@ -37,7 +37,14 @@
     "comments:check": "node scripts/check-comments.mjs",
     "test:e2e": "node scripts/e2e.mjs",
     "cf-typegen": "wrangler types",
-    "cf-typegen:kv": "wrangler types --config wrangler.kv.toml"
+    "cf-typegen:kv": "wrangler types --config wrangler.kv.toml",
+    "dev:qc": "npm --prefix quick-capture/desktop run tauri:dev",
+    "tauri:dev": "npm --prefix quick-capture/desktop run tauri:dev",
+    "tauri:build": "node quick-capture/scripts/kill-running.mjs && npm --prefix quick-capture/desktop run tauri:build",
+    "build:desktop": "npm --prefix quick-capture/desktop run build",
+    "build:extension": "npm --prefix quick-capture/extension run build",
+    "build:qc": "npm run build:desktop && npm run build:extension",
+    "typecheck:qc": "npm --prefix quick-capture/desktop run typecheck && npm --prefix quick-capture/extension run typecheck"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "0.10.2",
@@ -80,6 +87,12 @@
     "@cloudflare/vite-plugin": "^1.51.1",
     "@cloudflare/workers-types": "^5.20260809.1",
     "@tailwindcss/vite": "^4.3.3",
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/cli": "^2",
+    "@tauri-apps/plugin-autostart": "^2",
+    "@tauri-apps/plugin-global-shortcut": "^2",
+    "@tauri-apps/plugin-store": "^2",
+    "@types/chrome": "^0.0.280",
     "@types/markdown-it": "^14.1.2",
     "@types/node": "^24.13.3",
     "@types/prismjs": "^1.26.6",

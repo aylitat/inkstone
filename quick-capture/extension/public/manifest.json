@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Inkstone Quick Capture",
+  "version": "0.1.0",
+  "description": "快速把想法、剪贴内容与当前网页收录到你的云端 Inkstone。",
+  "permissions": ["storage", "activeTab", "tabs", "scripting", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_icon": "icon.png",
+    "default_title": "Inkstone 快速捕捉"
+  },
+  "options_page": "options.html",
+  "icons": {
+    "128": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# 关闭增量编译：规避 Rust 1.92 对 windows-sys 0.61.x `w!` 宏
+# const-eval 的间歇性 E0080 错误（windows-rs issue #3063 同类）。
+[profile.dev]
+incremental = false
+
+[profile.release]
+incremental = false

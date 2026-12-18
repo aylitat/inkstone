@@ -1,0 +1,128 @@
+@import '../../ui/styles.css';
+
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 13px;
+  color: #e6e9ef;
+  background: #141821;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #141821;
+  overflow: hidden;
+}
+
+/* 主弹窗 */
+.capture {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  border: 1px solid #394154;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #171b25;
+}
+
+.capture-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #1d2230;
+  border-bottom: 1px solid #2b3242;
+  user-select: none;
+}
+
+.capture-title { font-weight: 600; letter-spacing: 0.03em; }
+.capture-actions { display: flex; gap: 6px; }
+.capture-actions button { padding: 3px 8px; font-size: 12px; }
+
+.capture-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  overflow: auto;
+}
+
+.title-input, .content-input {
+  width: 100%;
+  border: 1px solid #394154;
+  background: #111521;
+  border-radius: 6px;
+  padding: 8px 10px;
+  outline: none;
+}
+
+.title-input:focus, .content-input:focus { border-color: #5b7cfa; }
+
+.title-input { font-size: 14px; font-weight: 500; }
+
+.content-input {
+  flex: 1;
+  min-height: 120px;
+  resize: none;
+  line-height: 1.5;
+}
+
+.capture-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid #2b3242;
+  background: #1d2230;
+}
+
+.status { font-size: 12px; color: #8fd39b; }
+.status.error { color: #ff8f8f; }
+
+.send {
+  background: #3d63d8;
+  border-color: #3d63d8;
+  color: #fff;
+  padding: 6px 14px;
+}
+
+.send:hover { background: #4a72ea; }
+
+/* 设置窗口 */
+.settings {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings h2 { margin: 0 0 4px; font-size: 16px; }
+
+.settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #aab3c5;
+}
+
+.settings label input {
+  border: 1px solid #394154;
+  background: #111521;
+  border-radius: 6px;
+  padding: 8px 10px;
+  outline: none;
+}
+
+.settings label small { color: #7f8aa0; font-size: 11px; }
+
+.settings-checkbox > span { display: flex; align-items: center; gap: 8px; color: #e6e9ef; }
+.settings-checkbox input[type="checkbox"] { width: 16px; height: 16px; accent-color: #3d63d8; }
+
+.settings-actions { display: flex; gap: 8px; }
+.settings-status { color: #8fd39b; }
+.settings-hint { color: #7f8aa0; font-size: 11px; line-height: 1.5; }
