@@ -163,6 +163,9 @@ const allowed = new Map([
     "/** Converts an HTML table element into a GFM pipe table, escaping cell pipes to keep the table valid. */",
     "/** Converts a Word .docx ArrayBuffer to Markdown via mammoth (docx → HTML) then turndown (HTML → Markdown). */",
   ]],
+  ["src/client/lib/docx-import.ts", [
+    "/** Converts each imported Word document into a new note titled after its file name. */",
+  ]],
   ["src/client/features/workspace/TtsHeaderWidget.tsx", [
     "/** Always-visible in-header controls for the global speech player. */",
   ]],

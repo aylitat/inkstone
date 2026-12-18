@@ -18,7 +18,7 @@ function createTurndown(): TurndownService {
         strongDelimiter: '**',
     });
     service.addRule('strikethrough', {
-        filter: ['s', 'del', 'strike'],
+        filter: (node) => node.nodeName === 'S' || node.nodeName === 'DEL' || node.nodeName === 'STRIKE',
         replacement: (content) => (content ? `~~${content}~~` : ''),
     });
     service.addRule('gfmTable', {

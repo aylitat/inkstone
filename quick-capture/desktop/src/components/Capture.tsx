@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ClipboardEvent } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from 'react'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
-import { QcClient, type FolderOption } from '@qc/shared'
+import { QcClient, docxToMarkdown, isDocxFile, type FolderOption } from '@qc/shared'
 import { tauriConfigStore } from '../lib/store'
 import { tauriFetch } from '../lib/tauri-fetch'
 import { applyHotkey, loadHotkey } from '../lib/shortcut'
@@ -30,6 +30,7 @@ export function Capture() {
   const [uploads, setUploads] = useState<UploadItem[]>([])
   const [status, setStatus] = useState('')
   const [sending, setSending] = useState(false)
+  const [fileDropping, setFileDropping] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const captureWindow = useRef(getCurrentWindow())
 
@@ -108,6 +109,21 @@ export function Capture() {
     }
   }
 
+  const onDrop = async (event: DragEvent<HTMLDivElement>) => {
+    const docs = Array.from(event.dataTransfer.files).filter(isDocxFile)
+    setFileDropping(false)
+    if (!docs.length) return
+    event.preventDefault()
+    for (const file of docs) {
+      try {
+        const markdown = await docxToMarkdown(await file.arrayBuffer())
+        insertAtCursor(`\n${markdown}\n`)
+      } catch (error) {
+        setStatus(`导入 Word 文档失败：${String(error)}`)
+      }
+    }
+  }
+
   const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
     const files: File[] = []
     for (const item of Array.from(event.clipboardData.items)) {
@@ -160,7 +176,20 @@ export function Capture() {
   }
 
   return (
-    <div className="capture">
+    <div
+      className="capture"
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes('Files')) return
+        event.preventDefault()
+        event.dataTransfer.dropEffect = 'copy'
+        setFileDropping(true)
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) setFileDropping(false)
+      }}
+      onDrop={(event) => void onDrop(event)}
+    >
+      {fileDropping && <div className="docx-drop-mask">松开以导入 Word 文档</div>}
       <header className="capture-header" data-tauri-drag-region>
         <span className="capture-title">快速捕捉</span>
         <div className="capture-actions">

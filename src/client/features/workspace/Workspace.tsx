@@ -1,7 +1,7 @@
 import { APP_SHORTCUTS } from '../../lib/shortcuts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { EditorView } from '@codemirror/view';
-import { ArrowLeft, Columns2, Download, Eye, FileCode, FileDown, FileText, FolderClosed, Hash, History, Link as LinkIcon, ListTree, MoreHorizontal, PanelRightClose, Pencil, Plus, Share2, Star, X, } from 'lucide-react';
+import { ArrowLeft, Columns2, Download, Eye, FileCode, FileDown, FileText, FileUp, FolderClosed, Hash, History, Link as LinkIcon, ListTree, MoreHorizontal, PanelRightClose, Pencil, Plus, Share2, Star, X, } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { setTtsHighlight } from '../../editor/tts-highlight';
 import { useTtsPlayer } from '../../lib/tts';
@@ -18,6 +18,7 @@ import { Segmented } from '../../components/form';
 import { EditorSkeleton, Empty } from '../../components/feedback';
 import { DeferredCodeEditor } from '../../editor/CodeEditor';
 import { insertFiles } from '../../editor/paste';
+import { importDocxFiles } from '../../lib/docx-import';
 import { optimizeImageFile } from '../../lib/image';
 import { exportNoteAsHtml, exportNoteAsMarkdown, exportNoteAsPdf } from '../../lib/export-note';
 import { Preview } from '../preview/Preview';
@@ -75,6 +76,7 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
     const containerRef = useRef<HTMLDivElement>(null);
     const previewScrollerRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const docxInputRef = useRef<HTMLInputElement>(null);
     const titleInputRef = useRef<HTMLInputElement>(null);
     const moreButtonRef = useRef<HTMLButtonElement>(null);
     const exportMenuRef = useRef<HTMLButtonElement>(null);
@@ -517,6 +519,11 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
               </IconButton>
             </Tooltip>)}
           {!isMobile && (<>
+              <Tooltip label={t("workspace.import_docx")}>
+                <IconButton label={t("workspace.import_docx")} size="sm" onClick={() => docxInputRef.current?.click()}>
+                  <FileUp size={14}/>
+                </IconButton>
+              </Tooltip>
               <Tooltip label={t("workspace.export")}>
                 <IconButton ref={exportMenuRef} label={t("workspace.export")} size="sm" onClick={() => setExportMenuOpen(true)}>
                   <Download size={14}/>
@@ -593,6 +600,12 @@ export function Workspace({ onMobileBack, pane = 'active', grouped = false, }: {
             event.target.value = '';
             if (view && files.length)
                 await insertFiles(view, files, handlers);
+        }}/>
+      <input ref={docxInputRef} type="file" accept=".docx" multiple hidden onChange={async (event) => {
+            const files = [...(event.target.files ?? [])];
+            event.target.value = '';
+            if (files.length)
+                await importDocxFiles(files, note.folderId ?? null);
         }}/>
     </div>);
 }

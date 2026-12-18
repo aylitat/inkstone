@@ -11,6 +11,7 @@ import { switchThemeWithTransition, useUi } from '../../store/ui';
 import { useSession } from '../../store/session';
 import { useUpdate } from '../../store/update';
 import { createContextualNote, useFolderTree, useNavigationCounts, useNotes, type FolderNode } from '../../store/notes';
+import { importDocxFiles } from '../../lib/docx-import';
 import { folderDescendantIds, folderPath, folderPathLabel, openFolderView } from '../../lib/folders';
 import { FolderAppearance, FolderPicker } from '../folders/FolderPicker';
 import { TagAppearance } from '../tags/TagAppearance';
@@ -266,6 +267,7 @@ export function FolderSection({ mobile = false }: { mobile?: boolean }) {
     const [movingId, setMovingId] = useState<string | null>(null);
     const [appearanceId, setAppearanceId] = useState<string | null>(null);
     const [rootDropping, setRootDropping] = useDropState(false);
+    const [fileDropFolderId, setFileDropFolderId] = useDropState<string | null>(null);
     useEffect(() => () => window.clearTimeout(createdTimerRef.current), []);
     const create = (parentId: string | null) => {
         if (creatingRef.current)
@@ -339,6 +341,13 @@ export function FolderSection({ mobile = false }: { mobile?: boolean }) {
     }, [folders, movingId]);
     return (<>
       <section className={cn('mt-4 rounded-[var(--r-md)]', rootDropping && 'ring-1 ring-[var(--accent)]')} onDragOverCapture={(event) => {
+            if (event.dataTransfer.types.includes('Files')) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'copy';
+                const target = event.target instanceof Element ? event.target.closest('[data-folder-id]') : null;
+                setFileDropFolderId(target?.getAttribute('data-folder-id') ?? null);
+                return;
+            }
             if (!event.dataTransfer.types.includes('application/x-inkstone-folder') && !event.dataTransfer.types.includes('application/x-inkstone-note'))
                 return;
             if (event.target instanceof Element && event.target.closest('[data-folder-drop-target]')) {
@@ -351,6 +360,16 @@ export function FolderSection({ mobile = false }: { mobile?: boolean }) {
         }} onDragLeave={(event) => {
             if (leftDropTarget(event))
                 setRootDropping(false);
+        }} onDropCapture={(event) => {
+            const dropped = [...event.dataTransfer.files];
+            if (!dropped.length)
+                return;
+            event.preventDefault();
+            event.stopPropagation();
+            setFileDropFolderId(null);
+            const target = event.target instanceof Element ? event.target.closest('[data-folder-id]') : null;
+            const folderId = target?.getAttribute('data-folder-id') ?? null;
+            void importDocxFiles(dropped, folderId);
         }} onDrop={(event) => {
             const noteId = event.dataTransfer.getData('application/x-inkstone-note');
             if (noteId) {
@@ -383,7 +402,7 @@ export function FolderSection({ mobile = false }: { mobile?: boolean }) {
       {tree.length === 0 ? (<button type="button" disabled={creating} onClick={() => void create(null)} className="mt-0.5 flex h-10 w-full items-center gap-2 rounded-[var(--r-md)] px-2 text-[12px] text-[var(--text-quaternary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)] disabled:pointer-events-none disabled:opacity-45 md:h-[30px]">
           <FolderPlus size={13}/>{t("sidebar.create_first_folder")}</button>) : null}
         <div role="tree" aria-label={t("navigation.folder")} className="mt-0.5 space-y-px">
-          {tree.map((node, index) => (<FolderRow key={node.id} node={node} notesByFolder={notesByFolder} mobile={mobile} canOpenToSide={canOpenToSide} siblings={tree} index={index} parentNode={null} parentSiblings={[]} onCreateChild={create} onMove={move} onChooseParent={setMovingId} onEditAppearance={setAppearanceId} createdFolderId={createdFolderId} renamingId={renamingId} onStartRename={setRenamingId} onFinishRename={() => setRenamingId(null)}/>))}
+          {tree.map((node, index) => (<FolderRow key={node.id} node={node} notesByFolder={notesByFolder} mobile={mobile} canOpenToSide={canOpenToSide} siblings={tree} index={index} parentNode={null} parentSiblings={[]} onCreateChild={create} onMove={move} onChooseParent={setMovingId} onEditAppearance={setAppearanceId} createdFolderId={createdFolderId} renamingId={renamingId} onStartRename={setRenamingId} onFinishRename={() => setRenamingId(null)} fileDropFolderId={fileDropFolderId}/>))}
           {notesByFolder.get(null)?.map((note) => <ExplorerNote key={note.id} note={note} depth={0} canOpenToSide={canOpenToSide}/>)}
         </div>
       </section>
@@ -397,7 +416,7 @@ export function FolderSection({ mobile = false }: { mobile?: boolean }) {
         }} onClose={() => setAppearanceId(null)}/>
     </>);
 }
-function FolderRow({ node, notesByFolder, mobile, canOpenToSide, siblings, index, parentNode, parentSiblings, onCreateChild, onMove, onChooseParent, onEditAppearance, createdFolderId, renamingId, onStartRename, onFinishRename, }: {
+function FolderRow({ node, notesByFolder, mobile, canOpenToSide, siblings, index, parentNode, parentSiblings, onCreateChild, onMove, onChooseParent, onEditAppearance, createdFolderId, renamingId, onStartRename, onFinishRename, fileDropFolderId, }: {
     node: FolderNode;
     notesByFolder: Map<string | null, NoteSummary[]>;
     mobile: boolean;
@@ -414,6 +433,7 @@ function FolderRow({ node, notesByFolder, mobile, canOpenToSide, siblings, index
     renamingId: string | null;
     onStartRename: (id: string) => void;
     onFinishRename: () => void;
+    fileDropFolderId: string | null;
 }) {
     const view = useUi((s) => s.view);
     const activeFolderId = useUi((s) => s.folderId);
@@ -522,7 +542,7 @@ function FolderRow({ node, notesByFolder, mobile, canOpenToSide, siblings, index
         { id: 'delete', label: t("sidebar.delete_folder"), icon: <Trash2 size={13}/>, tone: 'danger', separatorBefore: true, onSelect: () => void remove() },
     ];
     return (<div role="treeitem" aria-level={node.depth + 1} aria-expanded={hasChildren ? expanded : undefined} className={cn(justCreated && 'anim-tree-item-enter')} data-new-folder={justCreated || undefined}>
-      <div ref={buttonRef} data-folder-drop-target onContextMenu={(event) => {
+      <div ref={buttonRef} data-folder-drop-target data-folder-id={node.id} onContextMenu={(event) => {
             setMenuOpen(false);
             menu.onContextMenu(event);
         }} onDragOver={(e) => {
@@ -573,6 +593,9 @@ function FolderRow({ node, notesByFolder, mobile, canOpenToSide, siblings, index
             : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]', dropState === 'inside' && 'ring-1 ring-[var(--accent)]')} style={{ paddingLeft: 6 + node.depth * 13 }}>
         {dropState === 'before' && <span aria-hidden="true" className="pointer-events-none absolute top-0 right-1 left-1 h-px bg-[var(--accent)]"/>}
         {dropState === 'after' && <span aria-hidden="true" className="pointer-events-none absolute right-1 bottom-0 left-1 h-px bg-[var(--accent)]"/>}
+        {fileDropFolderId === node.id && (<div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-[var(--r-md)] border border-dashed border-[var(--accent)] bg-[var(--bg-editor)]/85 text-[11px] font-medium text-[var(--accent)]">
+          {t("sidebar.drop_docx_hint")}
+        </div>)}
         <Tooltip label={expanded ? t("sidebar.collapse") : t("sidebar.expand")} side="right">
           <button type="button" disabled={!hasChildren} aria-hidden={!hasChildren || undefined} tabIndex={hasChildren ? undefined : -1} onClick={(e) => {
                 e.stopPropagation();
@@ -624,7 +647,7 @@ function FolderRow({ node, notesByFolder, mobile, canOpenToSide, siblings, index
 
       {childrenMounted && (<div role="group" aria-hidden={!childrenVisible} inert={!childrenVisible} className={cn('folder-children-grid', childrenVisible && 'is-expanded')}>
           <div className="min-h-0 space-y-px overflow-hidden">
-            {node.children.map((child, childIndex) => (<FolderRow key={child.id} node={child} notesByFolder={notesByFolder} mobile={mobile} canOpenToSide={canOpenToSide} siblings={node.children} index={childIndex} parentNode={node} parentSiblings={siblings} onCreateChild={onCreateChild} onMove={onMove} onChooseParent={onChooseParent} onEditAppearance={onEditAppearance} createdFolderId={createdFolderId} renamingId={renamingId} onStartRename={onStartRename} onFinishRename={onFinishRename}/>))}
+            {node.children.map((child, childIndex) => (<FolderRow key={child.id} node={child} notesByFolder={notesByFolder} mobile={mobile} canOpenToSide={canOpenToSide} siblings={node.children} index={childIndex} parentNode={node} parentSiblings={siblings} onCreateChild={onCreateChild} onMove={onMove} onChooseParent={onChooseParent} onEditAppearance={onEditAppearance} createdFolderId={createdFolderId} renamingId={renamingId} onStartRename={onStartRename} onFinishRename={onFinishRename} fileDropFolderId={fileDropFolderId}/>))}
             {notesByFolder.get(node.id)?.map((note) => <ExplorerNote key={note.id} note={note} depth={node.depth + 1} canOpenToSide={canOpenToSide}/>)}
           </div>
         </div>)}
